@@ -11,9 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -67,7 +67,6 @@ public class tntban {
     @SubscribeEvent
     public void onTntInHand(TickEvent.PlayerTickEvent event) {
         if (Config.restricted_players.contains("everyone") || Config.restricted_players.contains(event.player.getDisplayName().getString())) {
-//            }
             if (!Config.ban_players) {
                 if (Config.items.contains(event.player.getItemInHand(InteractionHand.MAIN_HAND).getItem())) {
                     event.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.POPPY, event.player.getItemInHand(InteractionHand.MAIN_HAND).getCount()));
@@ -92,8 +91,8 @@ public class tntban {
     public void onBedPlaced(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
         if (playerRestricted(player)) {
-            if ((player.level().dimension().equals(ServerLevel.NETHER) && event.getPlacedBlock().getTags().anyMatch(blockTagKey -> blockTagKey.equals(BlockTags.BEDS))) ||
-                (player.level().dimension().equals(ServerLevel.OVERWORLD) && player.getItemInHand(InteractionHand.MAIN_HAND).is(Items.RESPAWN_ANCHOR))) {
+            if ((!(player.level().dimension().equals(ServerLevel.OVERWORLD)) && event.getPlacedBlock().getTags().anyMatch(blockTagKey -> blockTagKey.equals(BlockTags.BEDS))) ||
+                (!(player.level().dimension().equals(ServerLevel.NETHER)) && event.getPlacedBlock().is(Blocks.RESPAWN_ANCHOR))) {
                 event.setCanceled(true);
             }
         }
